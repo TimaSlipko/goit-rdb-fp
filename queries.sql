@@ -89,11 +89,19 @@ LIMIT 10;
 
 -- 4
 
-SELECT
-  Year,
-  MAKEDATE(Year, 1) AS year_start,
-  CURDATE() AS `current_date`,
-  TIMESTAMPDIFF(YEAR, MAKEDATE(Year, 1), CURDATE()) AS year_diff
+ALTER TABLE infectious_cases_norm
+  ADD COLUMN year_start DATE,
+  ADD COLUMN `current_date` DATE,
+  ADD COLUMN year_diff INT;
+
+UPDATE infectious_cases_norm
+SET
+  year_start = MAKEDATE(Year, 1),
+  `current_date` = CURDATE(),
+  year_diff = TIMESTAMPDIFF(YEAR, MAKEDATE(Year, 1), CURDATE())
+WHERE id != 0; -- for safe update mode
+
+SELECT id, Year, year_start, `current_date`, year_diff
 FROM infectious_cases_norm;
 
 
